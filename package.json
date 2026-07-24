@@ -1,0 +1,28 @@
+{
+  "scripts": {
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "cy:open": "cypress open",
+    "cy:run": "cypress run",
+    "cy:api:run": "cypress run --spec cypress/e2e/api/**/*",
+    "cy:ui:run": "cypress run --spec cypress/e2e/ui/**/*",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "**/*.{js,cy.js,mjs}": [
+      "eslint --fix"
+    ]
+  },
+  "devDependencies": {
+    "@faker-js/faker": "^10.5.0",
+    "cypress": "^15.18.1",
+    "dotenv": "^17.4.2",
+    "eslint": "^10.7.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-cypress": "^6.4.3",
+    "eslint-plugin-prettier": "^5.5.6",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.2.0",
+    "prettier": "^3.9.6"
+  }
+}
