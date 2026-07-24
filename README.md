@@ -26,6 +26,10 @@ Este projeto é uma suíte de testes automatizados ponta a ponta (E2E) e de API 
     │   └──── authentication.ui.cy.js    
     │   └──── products.api.cy.js    
     │   └──── users.api.cy.js    
+    ├── pages/
+    │   ├── LoginPage.js  
+    │   ├── ProductPage.js  
+    │   ├── UserRegistrationPage.js  
     ├── support/
     │   ├── commands.js           # Custom Commands e extensões globais do Cypress
     │   ├── utils.js              # Fábricas de dados puras em JS (generateUserPayload, etc.)
