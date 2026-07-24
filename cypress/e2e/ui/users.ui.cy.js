@@ -1,31 +1,34 @@
 import { faker } from '@faker-js/faker';
 import { generateUserPayload } from '../../support/utils';
+import userPage from '../../pages/UserRegistrationPage';
 
 describe('Anonymous user registration', () => {
   it('should register a regular user successfully', () => {
     const testUser = generateUserPayload();
 
-    cy.visit('/cadastrarusuarios');
+    userPage.visitPublicRegistration();
+    userPage.fillAndSubmitForm(testUser);
 
-    cy.createUser(testUser);
-
-    cy.get('a').should('be.visible').and('contain.text', 'Cadastro realizado com sucesso');
+    userPage.alertSuccessMessage
+      .should('be.visible')
+      .and('contain.text', 'Cadastro realizado com sucesso');
     cy.url().should('contain', '/home');
-    cy.get('#navbarTogglerDemo01').should('be.visible');
-    cy.get('h1').should('contain.text', 'Serverest Store');
+    userPage.navbar.should('be.visible');
+    userPage.pageHeader.should('contain.text', 'Serverest Store');
   });
 
   it('should register an admin user successfully', () => {
     const testUser = generateUserPayload('true');
 
-    cy.visit('/cadastrarusuarios');
+    userPage.visitPublicRegistration();
+    userPage.fillAndSubmitForm(testUser);
 
-    cy.createUser(testUser);
-
-    cy.get('a').should('be.visible').and('contain.text', 'Cadastro realizado com sucesso');
+    userPage.alertSuccessMessage
+      .should('be.visible')
+      .and('contain.text', 'Cadastro realizado com sucesso');
     cy.url().should('contain', '/admin/home');
-    cy.get('#navbarTogglerDemo01').should('be.visible');
-    cy.get('h1').should('contain.text', `Bem Vindo  ${testUser.name}`);
+    userPage.navbar.should('be.visible');
+    userPage.pageHeader.should('contain.text', `Bem Vindo  ${testUser.name}`);
   });
 
   const invalidUsers = [
@@ -57,9 +60,9 @@ describe('Anonymous user registration', () => {
 
   invalidUsers.forEach((user) => {
     it(`should not register a user when has ${user.field}`, () => {
-      cy.visit('/cadastrarusuarios');
-      cy.createUser(user.data);
-      cy.get('span').should('be.visible').and('contain.text', user.error);
+      userPage.visitPublicRegistration();
+      userPage.fillAndSubmitForm(user.data);
+      userPage.alertErrorMessage.should('be.visible').and('contain.text', user.error);
     });
   });
 });
@@ -78,22 +81,21 @@ describe('User management through Admin Panel', () => {
   });
 
   it('should list all users', () => {
-    cy.visit('/admin/listarusuarios');
+    userPage.visitAdminUserList();
 
-    cy.get('h1').should('contain.text', 'Lista dos usuários');
+    userPage.pageHeader.should('contain.text', 'Lista dos usuários');
     cy.contains('tr', 'Cypress User').should('be.visible');
   });
 
   it('should create a user through Admin Panel', () => {
     const testUser = generateUserPayload();
 
-    cy.visit('/admin/cadastrarusuarios');
+    userPage.visitAdminUserRegistration();
+    userPage.fillAndSubmitForm(testUser);
 
-    cy.createUser(testUser);
-
-    cy.get('h1').should('contain.text', 'Lista dos usuários');
-    cy.get('td').should('contain.text', testUser.name);
-    cy.get('td').should('contain.text', testUser.email);
+    userPage.pageHeader.should('contain.text', 'Lista dos usuários');
+    userPage.tableCells.should('contain.text', testUser.name);
+    userPage.tableCells.should('contain.text', testUser.email);
   });
 
   it('should delete a user through Admin Panel', () => {
@@ -101,10 +103,10 @@ describe('User management through Admin Panel', () => {
 
     cy.requestCreateUser(testUser);
 
-    cy.visit('/admin/listarusuarios');
+    userPage.visitAdminUserList();
+    userPage.deleteUserByEmail(testUser.email);
 
-    cy.contains('tr', testUser.email).find('button').contains('Excluir').click();
-    cy.get('td').should('not.contain.text', testUser.nome);
-    cy.get('td').should('not.contain.text', testUser.email);
+    userPage.tableCells.should('not.contain.text', testUser.nome);
+    userPage.tableCells.should('not.contain.text', testUser.email);
   });
 });

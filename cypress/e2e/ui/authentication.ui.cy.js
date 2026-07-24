@@ -1,4 +1,5 @@
 import { faker } from '@faker-js/faker';
+import loginPage from '../../pages/LoginPage';
 
 describe('Authentication module positive tests', () => {
   before(() => {
@@ -12,39 +13,45 @@ describe('Authentication module positive tests', () => {
       cy.login(ADMIN_EMAIL, ADMIN_PASSWORD);
     });
 
-    cy.visit('/admin/home');
+    loginPage.visitAdminHome();
   });
 
   it('should login successfully', () => {
-    cy.get('h1').should('be.visible').and('include.text', 'Bem Vindo');
+    loginPage.pageHeader.should('be.visible').and('include.text', 'Bem Vindo');
   });
 
   it('should logout successfully', () => {
-    cy.logout();
+    loginPage.logout();
 
-    cy.get('h1').should('be.visible').and('have.text', 'Login');
-    cy.get('[data-testid="email"]').should('be.visible');
-    cy.get('[data-testid="senha"]').should('be.visible');
-    cy.get('[data-testid="entrar"]').should('be.visible');
+    loginPage.pageHeader.should('be.visible').and('have.text', 'Login');
+    loginPage.inputEmail.should('be.visible');
+    loginPage.inputPassword.should('be.visible');
+    loginPage.btnSubmit.should('be.visible');
   });
 });
 
 describe('Authentication module negative tests', () => {
-  it('should not login using invalid credentials', () => {
-    cy.invalidLogin(faker.internet.email(), faker.internet.password());
+  beforeEach(() => {
+    loginPage.visit();
+  });
 
-    cy.get('span').should('be.visible').and('contain.text', 'Email e/ou senha inválidos');
+  it('should not login using invalid credentials', () => {
+    loginPage.fillAndSubmitForm(faker.internet.email(), faker.internet.password());
+
+    loginPage.alertErrorMessage
+      .should('be.visible')
+      .and('contain.text', 'Email e/ou senha inválidos');
   });
 
   it('should not login when password field is empty', () => {
-    cy.invalidLogin(faker.internet.email(), '');
+    loginPage.fillAndSubmitForm(faker.internet.email(), '');
 
-    cy.get('span').should('be.visible').and('contain.text', 'Password é obrigatório');
+    loginPage.alertErrorMessage.should('be.visible').and('contain.text', 'Password é obrigatório');
   });
 
   it('should not login when email field is empty', () => {
-    cy.invalidLogin('', faker.internet.password());
+    loginPage.fillAndSubmitForm('', faker.internet.password());
 
-    cy.get('span').should('be.visible').and('contain.text', 'Email é obrigatório');
+    loginPage.alertErrorMessage.should('be.visible').and('contain.text', 'Email é obrigatório');
   });
 });

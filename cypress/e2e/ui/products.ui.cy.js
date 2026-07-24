@@ -1,5 +1,6 @@
 import { faker } from '@faker-js/faker';
 import { generateProductPayload } from '../../support/utils';
+import productPage from '../../pages/ProductPage';
 
 describe('Product management tests', () => {
   before(() => {
@@ -15,33 +16,30 @@ describe('Product management tests', () => {
   });
 
   it('should list all products', () => {
-    cy.visit('/admin/listarprodutos');
+    productPage.visitAdminProductList();
 
-    cy.get('h1').should('be.visible').and('contain.text', 'Lista dos Produtos');
-    cy.get('table').should('be.visible');
+    productPage.pageHeader.should('be.visible').and('contain.text', 'Lista dos Produtos');
+    productPage.tableProducts.should('be.visible');
 
-    cy.get('tbody tr')
-      .first()
-      .within(() => {
-        cy.get('td').should('have.length.at.least', 5); // Garante as colunas básicas
-        cy.get('button').contains('Excluir').should('be.visible'); // Garante a ação
-      });
+    productPage.tableRows.first().within(() => {
+      cy.get('td').should('have.length.at.least', 5); // Garante as colunas básicas
+      cy.get('button').contains('Excluir').should('be.visible'); // Garante a ação
+    });
 
-    cy.get('tbody tr')
-      .eq(1)
-      .within(() => {
-        cy.get('td').should('have.length.at.least', 5);
-        cy.get('button').contains('Excluir').should('be.visible');
-      });
+    productPage.tableRows.eq(1).within(() => {
+      cy.get('td').should('have.length.at.least', 5);
+      cy.get('button').contains('Excluir').should('be.visible');
+    });
   });
 
   it('should create a product with image successfully', () => {
     const testProduct = { ...generateProductPayload(), image: 'cypress/fixtures/test-img.png' };
 
-    cy.visit('/admin/cadastrarprodutos');
-    cy.createProduct(testProduct);
+    productPage.visitAdminProductRegistration();
+    productPage.fillAndSubmitForm(testProduct);
 
-    cy.contains('tr', testProduct.nome)
+    productPage
+      .getProductRow(testProduct.nome)
       .should('include.text', testProduct.preco)
       .and('include.text', testProduct.descricao)
       .and('include.text', testProduct.quantidade)
@@ -51,16 +49,16 @@ describe('Product management tests', () => {
   it('should create a product without image successfully', () => {
     const testProduct = generateProductPayload();
 
-    cy.visit('/admin/cadastrarprodutos');
-    cy.createProduct(testProduct);
+    productPage.visitAdminProductRegistration();
+    productPage.fillAndSubmitForm(testProduct);
 
-    cy.contains('tr', testProduct.nome)
+    productPage
+      .getProductRow(testProduct.nome)
       .should('include.text', testProduct.preco)
       .and('include.text', testProduct.descricao)
       .and('include.text', testProduct.quantidade);
   });
 
-  // Generate different 'it' blocks for each invalid products to test different errors
   const invalidProducts = [
     {
       field: 'Nome',
@@ -86,20 +84,20 @@ describe('Product management tests', () => {
 
   invalidProducts.forEach((product) => {
     it(`should not create a product when ${product.field} field is missing`, () => {
-      cy.visit('/admin/cadastrarprodutos');
-      cy.createProduct(product.data);
-      cy.get('span').should('be.visible').and('contain.text', product.error);
+      productPage.visitAdminProductRegistration();
+      productPage.fillAndSubmitForm(product.data);
+      productPage.alertErrorMessage.should('be.visible').and('contain.text', product.error);
     });
   });
 
   it('should delete a product', () => {
     const testProduct = generateProductPayload();
 
-    cy.visit('/admin/cadastrarprodutos');
-    cy.createProduct(testProduct);
+    productPage.visitAdminProductRegistration();
+    productPage.fillAndSubmitForm(testProduct);
 
-    cy.get('h1').should('contain.text', 'Lista dos Produtos');
-    cy.contains('tr', testProduct.nome).find('button').contains('Excluir').click();
-    cy.contains('tr', testProduct.nome).should('not.exist');
+    productPage.pageHeader.should('contain.text', 'Lista dos Produtos');
+    productPage.deleteProductByName(testProduct.nome);
+    productPage.getProductRow(testProduct.nome).should('not.exist');
   });
 });
