@@ -14,7 +14,7 @@ describe('Anonymous user registration', () => {
       .and('contain.text', 'Cadastro realizado com sucesso');
     cy.url().should('contain', '/home');
     userPage.navbar.should('be.visible');
-    userPage.pageHeader.should('contain.text', 'Serverest Store');
+    userPage.pageHeader.should('contain.text', `Bem Vindo  ${testUser.nome}`);
   });
 
   it('should register an admin user successfully', () => {
@@ -28,14 +28,14 @@ describe('Anonymous user registration', () => {
       .and('contain.text', 'Cadastro realizado com sucesso');
     cy.url().should('contain', '/admin/home');
     userPage.navbar.should('be.visible');
-    userPage.pageHeader.should('contain.text', `Bem Vindo  ${testUser.name}`);
+    userPage.pageHeader.should('contain.text', `Bem Vindo  ${testUser.nome}`);
   });
 
   const invalidUsers = [
     {
       field: 'Email Duplicado',
       data: {
-        name: faker.internet.displayName(),
+        nome: faker.internet.displayName(),
         email: 'fulano@qa.com',
         password: faker.internet.password(),
       },
@@ -48,12 +48,12 @@ describe('Anonymous user registration', () => {
     },
     {
       field: 'Email Ausente',
-      data: { name: faker.internet.displayName(), password: faker.internet.password() },
+      data: { nome: faker.internet.displayName(), password: faker.internet.password() },
       error: 'Email é obrigatório',
     },
     {
       field: 'Password Ausente',
-      data: { name: faker.internet.displayName(), email: faker.internet.email() },
+      data: { nome: faker.internet.displayName(), email: faker.internet.email() },
       error: 'Password é obrigatório',
     },
   ];
@@ -62,12 +62,12 @@ describe('Anonymous user registration', () => {
     it(`should not register a user when has ${user.field}`, () => {
       userPage.visitPublicRegistration();
       userPage.fillAndSubmitForm(user.data);
-      userPage.alertErrorMessage.should('be.visible').and('contain.text', user.error);
+      userPage.alertErrorMessage.should('be.visible').and('include.text', user.error);
     });
   });
 });
 
-describe('User management through Admin Panel', () => {
+describe('User management via Admin Panel', () => {
   before(() => {
     cy.env(['ADMIN_EMAIL', 'ADMIN_PASSWORD']).then(({ ADMIN_EMAIL, ADMIN_PASSWORD }) => {
       cy.createAdminTestUser(ADMIN_EMAIL, ADMIN_PASSWORD);
@@ -87,18 +87,18 @@ describe('User management through Admin Panel', () => {
     cy.contains('tr', 'Cypress User').should('be.visible');
   });
 
-  it('should create a user through Admin Panel', () => {
+  it('should create a user via Admin Panel', () => {
     const testUser = generateUserPayload();
 
     userPage.visitAdminUserRegistration();
     userPage.fillAndSubmitForm(testUser);
 
     userPage.pageHeader.should('contain.text', 'Lista dos usuários');
-    userPage.tableCells.should('contain.text', testUser.name);
+    userPage.tableCells.should('contain.text', testUser.nome);
     userPage.tableCells.should('contain.text', testUser.email);
   });
 
-  it('should delete a user through Admin Panel', () => {
+  it('should delete a user via Admin Panel', () => {
     const testUser = generateUserPayload();
 
     cy.requestCreateUser(testUser);

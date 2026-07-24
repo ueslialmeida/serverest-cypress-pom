@@ -12,7 +12,7 @@ export const generateUserPayload = (isAdmin = 'false') => {
 export const generateProductPayload = () => {
   return {
     nome: faker.commerce.productName(),
-    preco: faker.commerce.price({ min: 1, max: 9999, dec: 0 }),
+    preco: Number(faker.commerce.price({ min: 1, max: 9999, dec: 0 })),
     descricao: faker.commerce.productDescription(),
     quantidade: 42,
   };

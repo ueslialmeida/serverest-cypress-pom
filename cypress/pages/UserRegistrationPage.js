@@ -57,8 +57,8 @@ class UserRegistrationPage {
     cy.visit('/admin/cadastrarusuarios');
   }
 
-  fillAndSubmitForm({ name, email, password, isAdmin = false }) {
-    if (name) this.inputName.type(name);
+  fillAndSubmitForm({ nome, email, password, isAdmin = 'false' }) {
+    if (nome) this.inputName.type(nome);
     if (email) this.inputEmail.type(email);
     if (password) this.inputPassword.type(password);
     if (isAdmin) this.checkboxAdmin.check();
