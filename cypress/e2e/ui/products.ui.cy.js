@@ -62,7 +62,7 @@ describe('Product management tests', () => {
   const invalidProducts = [
     {
       field: 'Nome',
-      data: { price: '100', description: 'Desc', quantity: 10 },
+      data: { price: 100, description: 'Desc', quantity: 10 },
       error: 'Nome é obrigatório',
     },
     {
@@ -72,12 +72,12 @@ describe('Product management tests', () => {
     },
     {
       field: 'Descrição',
-      data: { name: 'Prod', price: '100', quantity: 10 },
+      data: { name: 'Prod', price: 100, quantity: 10 },
       error: 'Descricao é obrigatório',
     },
     {
       field: 'Quantidade',
-      data: { name: 'Prod', price: '100', description: 'Desc' },
+      data: { name: 'Prod', price: 100, description: 'Desc' },
       error: 'Quantidade é obrigatório',
     },
   ];
